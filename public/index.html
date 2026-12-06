@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NovaChat — AI workspace</title>
+<style>
+:root{--bg:#0b0d12;--panel:#11151d;--panel2:#171d28;--line:#252d3a;--muted:#8e9aab;--text:#edf2fa;--accent:#8b7cff;--accent2:#5ad6c2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;height:100vh;overflow:hidden}
+button,input,textarea,select{font:inherit}button{cursor:pointer;color:inherit;border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:9px 12px}button:hover{border-color:#69748a;background:#202838}
+.app{display:flex;height:100vh}.sidebar{width:270px;flex-shrink:0;background:#0e1118;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:17px;gap:15px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:750;font-size:18px;letter-spacing:-.4px}.logo{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#080b10;font-weight:900}
+.newchat{width:100%;text-align:left;background:#1a2030;border-color:#343d50}.sectionlabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin:4px 3px}
+.chatlist{overflow:auto;display:flex;flex-direction:column;gap:5px}.chatitem{display:flex;align-items:center;gap:6px;border:0;background:transparent;text-align:left;padding:9px;border-radius:9px;color:#c5cedb}.chatitem.active,.chatitem:hover{background:#1b2230}.chatname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.chatitem .delete{opacity:0;padding:3px 6px;font-size:12px}.chatitem:hover .delete{opacity:1}
+.sidebarbottom{margin-top:auto;color:var(--muted);font-size:12px}.main{flex:1;min-width:0;display:flex;flex-direction:column}.topbar{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.modeltag{color:#c4cce0;background:#171d28;padding:6px 10px;border-radius:8px;font-size:12px}.topright{display:flex;gap:8px}
+.workspace{flex:1;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:26px 20px 16px}.welcome{margin:auto 0;text-align:center;max-width:700px}.welcome h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1.8px;margin:0 0 8px}.gradient{background:linear-gradient(90deg,#a89aff,#68e0ce);background-clip:text;color:transparent}.welcome p{color:var(--muted);margin:0 0 28px}.suggestions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}.suggestions button{background:#121824;color:#cbd4e4}
+.messages{width:min(850px,100%);display:flex;flex-direction:column;gap:22px;margin:0 auto}.message{display:flex;gap:13px;align-items:flex-start}.avatar{width:30px;height:30px;flex-shrink:0;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;background:#20283a;color:#bcb2ff}.message.user .avatar{background:#263a39;color:#8de5d6}.bubble{min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}.message.assistant .bubble{color:#e1e7f0}.message.user .bubble{background:#171e2a;border:1px solid #252f40;padding:12px 15px;border-radius:14px}.bubble pre{white-space:pre;overflow:auto;background:#080b10;border:1px solid #293243;padding:15px;border-radius:10px}.bubble code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px}.generated-image{max-width:min(100%,600px);border-radius:14px;border:1px solid var(--line);display:block;margin-top:10px}.composer-wrap{width:min(850px,100%);margin:16px auto 0}.toolrow{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px}.toolbtn{font-size:12px;color:var(--muted);padding:6px 10px}.toolbtn.active{color:#d8d2ff;border-color:#6557c5;background:#211e3a}.composer{border:1px solid #333d4e;background:#141a24;border-radius:17px;padding:12px;box-shadow:0 12px 45px #0005}.composer textarea{display:block;width:100%;resize:none;min-height:52px;max-height:180px;border:0;outline:0;background:transparent;color:var(--text);padding:5px 7px}.composerbottom{display:flex;justify-content:space-between;align-items:center}.hint{font-size:11px;color:#7e8a9b}.send{background:#8d80ff;color:#0b0c12;border:0;font-weight:750;padding:9px 16px}.send:hover{background:#a79cff}.hidden{display:none!important}.panel{width:min(850px,100%);margin:18px auto 0;background:#111720;border:1px solid var(--line);border-radius:15px;padding:17px}.panel h3{margin:0 0 6px}.panel p{color:var(--muted);font-size:13px;margin:0 0 12px}.panel textarea,.panel input{width:100%;background:#0c1119;border:1px solid #303a4b;color:var(--text);border-radius:9px;padding:11px;outline:0}.panel textarea{min-height:85px;resize:vertical}.panelactions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}.resultimg{max-width:100%;max-height:420px;object-fit:contain;border-radius:10px;margin-top:14px}.soundrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.soundrow input{width:auto;flex:1;min-width:130px}.status{font-size:12px;color:var(--muted);margin-top:9px}
+@media(max-width:700px){.sidebar{width:68px;padding:12px 8px;align-items:center}.brand span,.newchat span,.sectionlabel,.chatlist,.sidebarbottom{display:none}.newchat{width:44px;text-align:center;padding:10px}.topbar{padding:0 13px}.workspace{padding:18px 12px}.topright button{font-size:12px;padding:7px}}
+</style></head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand"><div class="logo">N</div><span>NovaChat</span></div>
+  <button class="newchat" id="newChat">＋ <span>New chat</span></button>
+  <div class="sectionlabel">Your conversations</div>
+  <div class="chatlist" id="chatList"></div>
+  <div class="sidebarbottom">Chats are stored locally in this browser.</div>
+</aside>
+<main class="main">
+  <header class="topbar"><div class="modeltag">✦ Nova AI workspace</div><div class="topright"><button id="exportChat">Export chat</button><button id="clearChat">Clear</button></div></header>
+  <section class="workspace" id="workspace">
+    <div class="welcome" id="welcome"><h1>What are we <span class="gradient">creating</span> today?</h1><p>Ask questions, build things, write code, create images, or make sounds.</p>
+      <div class="suggestions"><button data-prompt="Help me build a small browser game with HTML, CSS, and JavaScript.">Build a browser game</button><button data-prompt="Explain how neural networks learn, with a simple example.">Explain something</button><button data-prompt="Write a Python program that draws a spiral using turtle.">Write Python code</button></div>
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="panel hidden" id="imagePanel"><h3>✧ Image studio</h3><p>Describe the image you want to create.</p><textarea id="imagePrompt" placeholder="A tiny futuristic city inside a glass bottle, cinematic lighting..."></textarea><div class="panelactions"><select id="imageSize"><option>1024x1024</option><option>1536x1024</option><option>1024x1536</option></select><button class="send" id="makeImage">Generate image</button></div><div id="imageResult"></div></div>
+    <div class="panel hidden" id="soundPanel"><h3>♫ Sound studio</h3><p>Generate a short synthesized sound effect from a description. This runs locally in your browser.</p><textarea id="soundPrompt" placeholder="A sci-fi laser zap, a soft magical sparkle, a deep thunder rumble..."></textarea><div class="soundrow"><label>Duration <input id="soundDuration" type="number" min="1" max="8" value="2"></label><button class="send" id="makeSound">Create sound</button><a id="downloadSound" class="hidden" download="novachat-sound.wav">Download WAV</a></div><div class="status" id="soundStatus"></div></div>
+  </section>
+  <div class="composer-wrap">
+    <div class="toolrow"><button class="toolbtn active" data-mode="chat">✦ Chat</button><button class="toolbtn" data-mode="code">⌘ Code</button><button class="toolbtn" data-mode="image">▧ Image</button><button class="toolbtn" data-mode="sound">♫ Sound</button></div>
+    <div class="composer"><textarea id="prompt" placeholder="Message Nova..." rows="2"></textarea><div class="composerbottom"><span class="hint" id="modeHint">Enter to send · Shift + Enter for a new line</span><button class="send" id="send">Send ↑</button></div></div>
+  </div>
+</main></div>
+<script>
+const $ = s => document.querySelector(s);
+const STORAGE = "novachat-conversations-v1";
+let chats = JSON.parse(localStorage.getItem(STORAGE) || "[]");
+let activeId = null, mode = "chat", busy = false;
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function save(){localStorage.setItem(STORAGE,JSON.stringify(chats))}
+function active(){return chats.find(c=>c.id===activeId)}
+function newChat(){const c={id:uid(),title:"New chat",messages:[],created:Date.now()};chats.unshift(c);activeId=c.id;save();render()}
+function renderList(){
+ const list=$("#chatList");list.innerHTML="";
+ chats.forEach(c=>{const b=document.createElement("button");b.className="chatitem"+(c.id===activeId?" active":"");
+ const name=document.createElement("span");name.className="chatname";name.textContent=c.title;
+ const del=document.createElement("span");del.className="delete";del.textContent="×";del.title="Delete chat";
+ del.onclick=e=>{e.stopPropagation();chats=chats.filter(x=>x.id!==c.id);if(activeId===c.id)activeId=chats[0]?.id||null;save();render()};
+ b.append(name,del);b.onclick=()=>{activeId=c.id;render()};list.append(b)});
+}
+function render(){
+ renderList();const c=active();$("#messages").innerHTML="";$("#welcome").classList.toggle("hidden",!!c?.messages.length);
+ if(c)c.messages.forEach(m=>appendMessage(m.role,m.content,m.image));
+ $("#messages").classList.toggle("hidden",!c?.messages.length);
+}
+function appendMessage(role,content,image){
+ const row=document.createElement("div");row.className="message "+role;
+ const av=document.createElement("div");av.className="avatar";av.textContent=role==="user"?"Y":"N";
+ const bubble=document.createElement("div");bubble.className="bubble";
+ if(content){const pre=content.includes("```");if(pre){const chunks=content.split(/```/);chunks.forEach((chunk,i)=>{if(i%2){const code=document.createElement("pre");const c=document.createElement("code");c.textContent=chunk.replace(/^[a-zA-Z0-9_+-]*\n/,"");code.append(c);bubble.append(code)}else if(chunk.trim()){const p=document.createElement("div");p.textContent=chunk.trim();bubble.append(p)}})}else bubble.textContent=content}
+ if(image){const img=document.createElement("img");img.src=image;img.className="generated-image";bubble.append(img)}
+ row.append(av,bubble);$("#messages").append(row);row.scrollIntoView({block:"end",behavior:"smooth"});
+}
+function addMessage(role,content,image){const c=active();if(!c)return;c.messages.push({role,content,image});if(c.title==="New chat"&&role==="user")c.title=content.slice(0,34)+(content.length>34?"…":"");save();appendMessage(role,content,image);renderList();$("#welcome").classList.add("hidden");$("#messages").classList.remove("hidden")}
+function setMode(next){mode=next;document.querySelectorAll(".toolbtn").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));$("#imagePanel").classList.toggle("hidden",mode!=="image");$("#soundPanel").classList.toggle("hidden",mode!=="sound");$("#modeHint").textContent=mode==="code"?"Code mode · Ask for code, debugging, or explanations":"Enter to send · Shift + Enter for a new line";$("#prompt").placeholder=mode==="code"?"Describe the code you want to create...":"Message Nova..."}
+async function send(){
+ const box=$("#prompt"),text=box.value.trim();if(!text||busy)return;
+ if(mode==="image"){$("#imagePrompt").value=text;setMode("image");box.value="";return}
+ if(mode==="sound"){$("#soundPrompt").value=text;setMode("sound");box.value="";return}
+ if(!activeId)newChat();box.value="";addMessage("user",text);busy=true;$("#send").disabled=true;$("#send").textContent="Thinking…";
+ try{
+  const history=active().messages.slice(-20).map(m=>({role:m.role,content:m.content}));
+  if(mode==="code")history.unshift({role:"user",content:"Please prioritize producing complete, runnable code and explain how to run it. "+text});
+  const r=await fetch("/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history})});
+  const data=await r.json();if(!r.ok)throw new Error(data.error||"Request failed");addMessage("assistant",data.text||"No response.");
+ }catch(e){addMessage("assistant","I couldn't reach the AI service: "+e.message+"\n\nCheck that your server is running and that your .env file contains a valid API key.");}
+ finally{busy=false;$("#send").disabled=false;$("#send").textContent="Send ↑"}
+}
+$("#send").onclick=send;$("#prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+$("#newChat").onclick=newChat;document.querySelectorAll(".toolbtn").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll("[data-prompt]").forEach(b=>b.onclick=()=>{$("#prompt").value=b.dataset.prompt;$("#prompt").focus()});
+$("#clearChat").onclick=()=>{if(!active())return;active().messages=[];save();render()};
+$("#exportChat").onclick=()=>{if(!active())return;const blob=new Blob([JSON.stringify(active(),null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="novachat-"+active().id+".json";a.click();URL.revokeObjectURL(a.href)};
+$("#makeImage").onclick=async()=>{
+ const prompt=$("#imagePrompt").value.trim();if(!prompt)return;$("#makeImage").disabled=true;$("#makeImage").textContent="Generating…";$("#imageResult").textContent="Creating your image…";
+ try{const r=await fetch("/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt,size:$("#imageSize").value})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Image generation failed");$("#imageResult").innerHTML="";const img=document.createElement("img");img.src=d.image;img.className="resultimg";$("#imageResult").append(img);if(!activeId)newChat();addMessage("user","Create image: "+prompt);addMessage("assistant","Here's the image you requested.",d.image)}
+ catch(e){$("#imageResult").textContent=e.message}finally{$("#makeImage").disabled=false;$("#makeImage").textContent="Generate image"}
+};
+// Small local synthesizer: maps descriptive words to oscillator/noise envelopes and exports PCM WAV.
+function makeWav(prompt,duration){
+ const sr=44100,n=Math.floor(sr*duration),buf=new ArrayBuffer(44+n*2),v=new DataView(buf);
+ const write=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+ write(0,"RIFF");v.setUint32(4,36+n*2,true);write(8,"WAVE");write(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);write(36,"data");v.setUint32(40,n*2,true);
+ const p=prompt.toLowerCase(),noise=/thunder|rumble|explosion|wind|whoosh|rain/.test(p),spark=/magic|sparkle|fairy|shine|crystal/.test(p),laser=/laser|sci.?fi|zap|beam|robot/.test(p),bell=/bell|chime|ding|ring/.test(p);
+ let seed=0;for(const c of p)seed=(seed*31+c.charCodeAt(0))>>>0;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+ for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t*18)*Math.pow(Math.max(0,1-t/duration),noise?.65:1.8);let s=0;
+  if(noise){s=(rand()*2-1)*.65*Math.sin(Math.PI*Math.min(1,t/duration));}
+  else if(spark||bell){const f=spark?[880,1320,1760,2200][Math.floor(t*5)%4]:660;s=Math.sin(2*Math.PI*f*t)*.55+Math.sin(2*Math.PI*f*1.5*t)*.18;}
+  else if(laser){const f=1200-950*(t/duration);s=Math.sin(2*Math.PI*f*t)*.65;}
+  else {const f=180+80*Math.sin(t*5);s=Math.sin(2*Math.PI*f*t)*.5+Math.sin(2*Math.PI*f*2.01*t)*.15;}
+  const sample=Math.max(-1,Math.min(1,s*env));v.setInt16(44+i*2,sample*32767,true);
+ }
+ return new Blob([buf],{type:"audio/wav"});
+}
+$("#makeSound").onclick=()=>{const p=$("#soundPrompt").value.trim();if(!p)return;const d=Math.max(1,Math.min(8,Number($("#soundDuration").value)||2));const blob=makeWav(p,d),url=URL.createObjectURL(blob),a=$("#downloadSound");a.href=url;a.classList.remove("hidden");a.textContent="Download WAV";$("#soundStatus").textContent="Sound created locally · "+d+" seconds · "+( /thunder|rumble|explosion|wind|whoosh|rain/i.test(p)?"rumbling noise":/magic|sparkle|fairy|shine|crystal/i.test(p)?"sparkling tones":/laser|sci.?fi|zap|beam|robot/i.test(p)?"sci-fi sweep":/bell|chime|ding|ring/i.test(p)?"bell-like tones":"synthesized tone")};
+if(chats.length){activeId=chats[0].id;render()}else newChat();
+</script></body></html>
